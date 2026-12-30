@@ -1,2 +1,40 @@
-# drivemaster-cdd5-linear-motor
-清能德创 CDD5-PN 直线电机调试 WorkBuddy Skill，包含 DriveMaster 应用向导、BFMA06030 调试案例及 PowerShell UI 自动化脚本。
+# DriveMaster · CDD5-PN 直线电机调试助手
+
+面向使用清能德创 CoolDrive D5 的调试工程师。这个 WorkBuddy Skill 把一次 BFMA06030 直线电机调试记录、DriveMaster 应用向导说明和 20 个 PowerShell 文件放在一起，方便对照现场界面查找控件、复核参数和追踪故障。
+
+脚本通过 Windows UI Automation 访问 DriveMaster 的 WPF 界面，部分操作会移动鼠标或模拟按键。脚本依赖本地桌面和已打开的软件，无需由 WorkBuddy 创建虚拟桌面。
+
+> [!WARNING]
+> 包内有可直接恢复出厂设置、写参数、寻相和点动的脚本。运行后可能覆盖配置或使设备运动。文档中的确认要求不等于脚本有强制拦截。请勿批量运行脚本或交给智能体无人值守执行。现场操作应由具备资质的人员按照设备手册和现场安全规程审批、备份并执行。
+
+## 先做一次只读检查
+
+在 Windows 上解压项目，保留 scripts 目录结构。打开一个 DriveMaster for Rexel 窗口，在项目根目录启动 Windows PowerShell，执行以下命令。此检查无需连接驱动器。
+
+```powershell
+.\scripts\dm_pageinfo.ps1
+```
+
+脚本从 DriveMaster2 进程查找主窗口，列出当前页面可见的控件和文字。若找不到窗口，先核对进程名、窗口标题和打开的实例数。若控件缺失或位置不符，请停在只读检查阶段。
+
+使用 WorkBuddy 时，可将包含 SKILL.md 的整个目录作为本地技能导入。建议首次任务写成以下内容。
+
+> 仅用 dm_pageinfo.ps1 读取当前页面，列出可识别的按钮和输入框。不要点击、连接串口或写入参数。找不到窗口就报告原因并停止。
+
+## 按任务查阅
+
+| 需求 | 入口 |
+| --- | --- |
+| 对照应用向导，查找每页的字段和状态判据 | [技能说明](SKILL.md) |
+| 了解一次寻相报错 0xFF05 后的排查过程和参数复核记录 | [BFMA06030 现场记录](references/session-2026-12-30-cdd5-bfma06030.md) |
+| 查看窗口查找和控件定位的实现 | [UIA 函数库](scripts/uia_lib.ps1) |
+| 查看页面读取、输入和动作脚本的源代码 | [脚本目录](scripts/) |
+
+## 适用范围
+
+记录环境为 Windows 11、DriveMaster for Rexel V2.0.167 中文版、1920 × 1080 最大化窗口。示例设备为 CDD5-010A-PN-RS、BFMA06030 和 1 µm 增量式 AB 编码器。
+
+- COM6、模块地址 0 和电机参数仅对应记录中的设备。请按现场设备资料逐项核对。
+- 部分脚本依赖固定坐标。分辨率、缩放比例、语言或版本变化都可能导致误点。
+- 恢复出厂和换相设置属于案例中的具体操作，不能作为其他设备的默认步骤。
+- 本项目不包含 DriveMaster 安装程序，不适用于 ServoStudio 2 或 CDHD。
